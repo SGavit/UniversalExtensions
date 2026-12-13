@@ -86,21 +86,32 @@
 
   function applySelectedFields(pending,fields) {
     if(isNewSongRoute()) throw new Error("This is the New Song page. Open the song you want to edit, then choose Existing Song.");
-    const missing=[];
-    if(fields.includes("title")){const input=findSongTitleInput();if(input)setNativeValue(input,pending.title);else missing.push("Song title");}
-    if(fields.includes("youtube")){const input=findYoutubeInput();if(input)setNativeValue(input,pending.url);else missing.push("YouTube link");}
-    if(fields.includes("year")){
-      const input=findYearInput();
-      if(input && /^(19|20)\d{2}$/.test(String(pending.year||"")))setNativeValue(input,String(pending.year));
-      else missing.push("Year");
+    const targets = {};
+    const missing = [];
+    if(fields.includes("title")) {
+      targets.title = findSongTitleInput();
+      if(!targets.title) missing.push("Song title");
     }
-    if(fields.includes("language")){
-      const select=findLanguageSelect();
-      const detected=detectLanguage(pending.title);
-      const option=select&&detected.language?matchingOption(select,detected.language):null;
-      if(option)setNativeValue(select,option.value);else missing.push("Language (could not detect a matching option)");
+    if(fields.includes("youtube")) {
+      targets.youtube = findYoutubeInput();
+      if(!targets.youtube) missing.push("YouTube link");
     }
-    if(missing.length) throw new Error("Could not find/update: "+missing.join(", ")+". No song was saved.");
+    if(fields.includes("year")) {
+      targets.year = findYearInput();
+      if(!targets.year || !/^(19|20)\d{2}$/.test(String(pending.year||""))) missing.push("Year");
+    }
+    if(fields.includes("language")) {
+      targets.language = findLanguageSelect();
+      const detected = detectLanguage(pending.title);
+      targets.languageOption = targets.language && detected.language ? matchingOption(targets.language,detected.language) : null;
+      if(!targets.languageOption) missing.push("Language (could not detect a matching option)");
+    }
+    if(missing.length) throw new Error("Could not find/update: "+missing.join(", ")+". Nothing was changed.");
+
+    if(targets.title) setNativeValue(targets.title,pending.title);
+    if(targets.youtube) setNativeValue(targets.youtube,pending.url);
+    if(targets.year) setNativeValue(targets.year,String(pending.year));
+    if(targets.languageOption) setNativeValue(targets.language,targets.languageOption.value);
     showNotice("Selected fields updated in the existing song form. Review before saving.");
   }
 
