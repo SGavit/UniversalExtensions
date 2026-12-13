@@ -39,6 +39,26 @@
     return document.title.replace(/\s*[-|]\s*YouTube\s*$/i, "").trim();
   }
 
+  function readPublishedYear() {
+    const player = window.ytInitialPlayerResponse?.microformat?.playerMicroformatRenderer;
+    const candidates = [
+      player?.publishDate,
+      player?.uploadDate,
+      document.querySelector('meta[itemprop="datePublished"]')?.content,
+      document.querySelector('meta[itemprop="uploadDate"]')?.content,
+      document.querySelector('meta[itemprop="dateCreated"]')?.content,
+      document.querySelector('#info-strings yt-formatted-string')?.textContent,
+      document.querySelector('#date-text')?.textContent,
+      document.querySelector('ytd-video-primary-info-renderer .date')?.textContent
+    ];
+
+    for (const candidate of candidates) {
+      const match = String(candidate || "").match(/\\b(19\\d{2}|20\\d{2})\\b/);
+      if (match) return match[1];
+    }
+    return "";
+  }
+
   function getVideoData() {
     const videoId = currentVideoId();
     if (!videoId) return null;
@@ -47,7 +67,8 @@
     return {
       title,
       url: "https://www.youtube.com/watch?v=" + videoId,
-      videoId
+      videoId,
+      year: readPublishedYear()
     };
   }
 
@@ -114,7 +135,8 @@
     return {
       title,
       url: "https://www.youtube.com/watch?v=" + initialId,
-      videoId: initialId
+      videoId: initialId,
+      year: readPublishedYear()
     };
   }
 
