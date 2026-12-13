@@ -61,6 +61,23 @@
     return null;
   }
 
+  function findYearInput() {
+    for (const label of document.querySelectorAll("label")) {
+      const labelText = (label.childNodes.length
+        ? [...label.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join(" ")
+        : label.textContent).trim();
+      if (/^year$/i.test(labelText)) {
+        const input = label.control || label.querySelector("input");
+        if (input) return input;
+      }
+    }
+    return [...document.querySelectorAll("input")].find(input =>
+      /^year$/i.test((input.getAttribute("aria-label") || "").trim()) ||
+      /^year$/i.test((input.getAttribute("name") || "").trim()) ||
+      /^year$/i.test((input.placeholder || "").trim())
+    ) || null;
+  }
+
   function findLanguageSelect() {
     for (const label of document.querySelectorAll("label")) {
       if (/language/i.test(label.textContent || "")) {
@@ -110,12 +127,16 @@
       const titleInput = findSongTitleInput();
       const youtubeInput = findYoutubeInput();
       const languageSelect = findLanguageSelect();
+      const yearInput = findYearInput();
       if (!titleInput || !youtubeInput) return;
 
       // This is a fresh "new song" import. Always use the selected video's data,
       // replacing stale values left in the form by a previous import/session.
       setNativeValue(titleInput, pending.title);
       setNativeValue(youtubeInput, pending.url);
+      if (yearInput && /^(19|20)\\d{2}$/.test(String(pending.year || ""))) {
+        setNativeValue(yearInput, String(pending.year));
+      }
 
       const detected = detectLanguage(pending.title);
       let languageFilled = false;
