@@ -134,7 +134,7 @@
       // replacing stale values left in the form by a previous import/session.
       setNativeValue(titleInput, pending.title);
       setNativeValue(youtubeInput, pending.url);
-      if (yearInput && /^(19|20)\\d{2}$/.test(String(pending.year || ""))) {
+      if (yearInput && /^(19|20)\d{2}$/.test(String(pending.year || ""))) {
         setNativeValue(yearInput, String(pending.year));
       }
 
