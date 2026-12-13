@@ -110,7 +110,7 @@
       const titleInput = findSongTitleInput();
       const youtubeInput = findYoutubeInput();
       const languageSelect = findLanguageSelect();
-      if (!titleInput || !youtubeInput || !languageSelect) return;
+      if (!titleInput || !youtubeInput) return;
 
       // This is a fresh "new song" import. Always use the selected video's data,
       // replacing stale values left in the form by a previous import/session.
@@ -119,7 +119,7 @@
 
       const detected = detectLanguage(pending.title);
       let languageFilled = false;
-      if (detected.language && detected.confidence !== "low") {
+      if (languageSelect && detected.language && detected.confidence !== "low") {
         const option = matchingOption(languageSelect, detected.language);
         if (option && !languageSelect.value) {
           setNativeValue(languageSelect, option.value);
