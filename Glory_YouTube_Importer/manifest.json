@@ -1,16 +1,35 @@
 {
   "manifest_version": 3,
   "name": "Glory YouTube Importer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Send a YouTube video to Glory CMS and prefill the new-song form.",
-  "permissions": ["storage"],
+  "permissions": ["storage", "scripting"],
   "host_permissions": [
-    "https://www.youtube.com/*", "https://youtube.com/*", "https://m.youtube.com/*",
-    "https://youtu.be/*", "https://sgavit.github.io/glory-web-app/*"
+    "https://www.youtube.com/*",
+    "https://youtube.com/*",
+    "https://m.youtube.com/*",
+    "https://youtu.be/*",
+    "https://sgavit.github.io/glory-web-app/*"
   ],
-  "action": { "default_title": "Add current YouTube video to Glory", "default_popup": "popup.html" },
+  "action": {
+    "default_title": "Add current YouTube video to Glory",
+    "default_popup": "popup.html"
+  },
   "content_scripts": [
-    { "matches": ["https://www.youtube.com/*", "https://youtube.com/*", "https://m.youtube.com/*", "https://youtu.be/*"], "js": ["youtube.js"], "run_at": "document_idle" },
-    { "matches": ["https://sgavit.github.io/glory-web-app/*"], "js": ["glory.js"], "run_at": "document_idle" }
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*",
+        "https://m.youtube.com/*",
+        "https://youtu.be/*"
+      ],
+      "js": ["youtube.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://sgavit.github.io/glory-web-app/*"],
+      "js": ["glory.js"],
+      "run_at": "document_idle"
+    }
   ]
 }
