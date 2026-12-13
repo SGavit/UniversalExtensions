@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Glory YouTube Importer",
-  "version": "1.0.1",
-  "description": "Send a YouTube video to Glory CMS and prefill the new-song form.",
+  "version": "1.1.0",
+  "description": "Import the current YouTube video directly into the Glory CMS new-song form.",
   "permissions": ["storage", "scripting"],
   "host_permissions": [
     "https://www.youtube.com/*",
@@ -11,9 +11,11 @@
     "https://youtu.be/*",
     "https://sgavit.github.io/glory-web-app/*"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
-    "default_title": "Add current YouTube video to Glory",
-    "default_popup": "popup.html"
+    "default_title": "Add current YouTube video to Glory"
   },
   "content_scripts": [
     {
