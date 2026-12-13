@@ -2,6 +2,7 @@
   "use strict";
 
   const PENDING_KEY = "gloryYoutubeImportPending";
+  const MAX_PENDING_AGE_MS = 10 * 60 * 1000;
   let applying = false;
   let observer = null;
   const isNewSongRoute = () => location.hash.includes("/admin/songs/new");
@@ -21,7 +22,11 @@
   }
 
   function setNativeValue(element, value) {
-    const proto = element instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    const proto = element instanceof HTMLSelectElement
+      ? HTMLSelectElement.prototype
+      : element instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : HTMLInputElement.prototype;
     const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
     if (setter) setter.call(element, value);
     else element.value = value;
@@ -32,11 +37,11 @@
   function findSongTitleInput() {
     for (const label of document.querySelectorAll("label")) {
       if (/song\s*title/i.test(label.textContent || "")) {
-        const input = label.control || label.querySelector("input");
+        const input = label.control || label.querySelector("input, textarea");
         if (input) return input;
       }
     }
-    return [...document.querySelectorAll("input")].find(input =>
+    return [...document.querySelectorAll("input, textarea")].find(input =>
       /song title/i.test((input.getAttribute("aria-label") || "") + " " + (input.placeholder || ""))
     ) || null;
   }
@@ -73,59 +78,61 @@
     );
   }
 
+  function showNotice(message) {
+    const notice = document.createElement("div");
+    notice.textContent = message;
+    Object.assign(notice.style, {
+      position: "fixed", right: "20px", bottom: "20px", zIndex: "2147483647",
+      maxWidth: "360px", padding: "12px 16px", borderRadius: "10px",
+      background: "#153f35", color: "#effff8", font: "600 13px/1.45 system-ui",
+      boxShadow: "0 8px 28px rgba(0,0,0,.25)"
+    });
+    document.body.append(notice);
+    setTimeout(() => notice.remove(), 6000);
+  }
+
   async function applyPendingImport() {
     if (applying || !isNewSongRoute()) return;
-    const stored = await chrome.storage.local.get(PENDING_KEY);
-    const pending = stored[PENDING_KEY];
-
-    if (!pending || pending.source !== "glory-youtube-importer" || !pending.url || !pending.title) return;
-
-    const titleInput = findSongTitleInput();
-    const youtubeInput = findYoutubeInput();
-    const languageSelect = findLanguageSelect();
-    if (!titleInput || !youtubeInput || !languageSelect) return;
-
     applying = true;
-    try {
-      let titleFilled = false;
-      let urlFilled = false;
 
-      if (!titleInput.value.trim()) {
-        setNativeValue(titleInput, pending.title);
-        titleFilled = true;
+    try {
+      const stored = await chrome.storage.local.get(PENDING_KEY);
+      const pending = stored[PENDING_KEY];
+
+      if (!pending || pending.source !== "glory-youtube-importer" || !pending.url || !pending.title) return;
+
+      if (!pending.createdAt || Date.now() - pending.createdAt > MAX_PENDING_AGE_MS) {
+        await chrome.storage.local.remove(PENDING_KEY);
+        showNotice("This YouTube import expired. Return to YouTube and try again.");
+        return;
       }
-      if (!youtubeInput.value.trim()) {
-        setNativeValue(youtubeInput, pending.url);
-        urlFilled = true;
-      }
+
+      const titleInput = findSongTitleInput();
+      const youtubeInput = findYoutubeInput();
+      const languageSelect = findLanguageSelect();
+      if (!titleInput || !youtubeInput || !languageSelect) return;
+
+      // This is a fresh "new song" import. Always use the selected video's data,
+      // replacing stale values left in the form by a previous import/session.
+      setNativeValue(titleInput, pending.title);
+      setNativeValue(youtubeInput, pending.url);
 
       const detected = detectLanguage(pending.title);
       let languageFilled = false;
-      if (!languageSelect.value && detected.language && detected.confidence !== "low") {
+      if (detected.language && detected.confidence !== "low") {
         const option = matchingOption(languageSelect, detected.language);
-        if (option) {
+        if (option && !languageSelect.value) {
           setNativeValue(languageSelect, option.value);
           languageFilled = true;
         }
       }
 
       await chrome.storage.local.remove(PENDING_KEY);
-
-      const notice = document.createElement("div");
-      notice.textContent =
-        "YouTube import complete. " +
-        (titleFilled || urlFilled ? "Empty fields were prefilled. " : "Existing title/link were kept. ") +
-        (languageFilled ? "Language selected: " + detected.language + ". " : "Please verify or select the language manually. ") +
-        "Review the form before saving.";
-
-      Object.assign(notice.style, {
-        position: "fixed", right: "20px", bottom: "20px", zIndex: "2147483647",
-        maxWidth: "360px", padding: "12px 16px", borderRadius: "10px",
-        background: "#153f35", color: "#effff8", font: "600 13px/1.45 system-ui",
-        boxShadow: "0 8px 28px rgba(0,0,0,.25)"
-      });
-      document.body.append(notice);
-      setTimeout(() => notice.remove(), 6000);
+      showNotice(
+        "YouTube details added to the new-song form. " +
+        (languageFilled ? "Suggested language: " + detected.language + ". " : "Check the language manually. ") +
+        "Review everything before saving."
+      );
     } finally {
       applying = false;
     }
