@@ -7,6 +7,9 @@
   const BUTTON_ID = "glory-add-to-glory-button";
   let observer;
   let scheduled = false;
+  let lastRenderedVideoId = currentVideoId();
+  let lastRenderedTitle = readCurrentTitle();
+  let previousVideoTitle = "";
 
   function currentVideoId() {
     const url = new URL(location.href);
@@ -95,16 +98,19 @@
     const initialId = currentVideoId();
     if (!initialId) return null;
 
-    // YouTube is an SPA: wait briefly for its title DOM to catch up after navigation.
+    // When YouTube changes videos without reloading, the old title can remain
+    // in the DOM briefly. Do not accept that previous title for the new video.
     let title = "";
-    for (let attempt = 0; attempt < 10; attempt++) {
+    for (let attempt = 0; attempt < 16; attempt++) {
       if (currentVideoId() !== initialId) return null;
       title = readCurrentTitle();
-      if (title && !/^youtube$/i.test(title) && !/loading\.\.\.$/i.test(title)) break;
+      const looksUsable = title && !/^youtube$/i.test(title) && !/loading\.\.\.$/i.test(title);
+      const isPreviousTitle = previousVideoTitle && title === previousVideoTitle;
+      if (looksUsable && !isPreviousTitle) break;
       await new Promise(resolve => setTimeout(resolve, 150));
     }
 
-    if (currentVideoId() !== initialId || !title) return null;
+    if (currentVideoId() !== initialId || !title || (previousVideoTitle && title === previousVideoTitle)) return null;
     return {
       title,
       url: "https://www.youtube.com/watch?v=" + initialId,
@@ -158,10 +164,18 @@
   }
 
   function placeButton() {
-    if (!currentVideoId()) {
+    const videoId = currentVideoId();
+    if (!videoId) {
       document.getElementById(BUTTON_ID)?.remove();
       return;
     }
+
+    if (lastRenderedVideoId && videoId !== lastRenderedVideoId) {
+      previousVideoTitle = lastRenderedTitle;
+    }
+    if (videoId !== lastRenderedVideoId) lastRenderedVideoId = videoId;
+    const currentTitle = readCurrentTitle();
+    if (currentTitle) lastRenderedTitle = currentTitle;
 
     addButtonStyles();
     let button = document.getElementById(BUTTON_ID);
