@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Song Link Manager</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="16" r="3" stroke="currentColor" stroke-width="1.8"/></svg>
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title">Song Link Manager</div>
+          <div class="brand-subtitle">Your song library, organized</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="sr-only" for="themeSelect">Theme</label>
+        <select id="themeSelect" class="theme-select" aria-label="Choose theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <div class="backup-menu-wrap">
+          <button class="icon-button" id="backupMenuButton" aria-label="Backup options" title="Backup options" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div id="backupPopover" class="backup-popover" hidden>
+            <button type="button" id="exportBackupButton">Export JSON backup</button>
+            <button type="button" id="importBackupButton">Import JSON backup</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">PERSONAL COLLECTION</p>
+          <h1>Your songs</h1>
+          <p class="section-description">Keep every YouTube song link in one place.</p>
+        </div>
+        <div class="song-count"><span id="songCount">0</span><span>songs</span></div>
+      </section>
+
+      <section class="primary-actions" aria-label="Add songs">
+        <button class="button button-primary" id="addSongButton">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Add songs
+        </button>
+        <button class="button button-secondary" id="pasteLinksButton">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5h-2A2 2 0 0 0 4 7.5v11A2 2 0 0 0 6 20.5h12a2 2 0 0 0 2-2v-11a2 2 0 0 0-2-2h-2M9 3.5h6a1 1 0 0 1 1 1v3H8v-3a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 13h8m-8 3h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Paste links
+        </button>
+      </section>
+
+      <section class="library-toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="search" placeholder="Search songs..." autocomplete="off">
+          <kbd class="search-shortcut">/</kbd>
+        </div>
+        <div class="sort-control" role="group" aria-label="Song order">
+          <button class="sort-button active" id="recentSortButton" data-sort="recent">Recent</button>
+          <button class="sort-button" id="customSortButton" data-sort="custom">Custom</button>
+        </div>
+      </section>
+
+      <section class="library-filters" aria-label="Filter and sort songs">
+        <select id="languageFilter" aria-label="Filter by language">
+          <option value="">All languages</option>
+          <option>Gamit</option><option>Hindi</option><option>Marathi</option><option>Gujarati</option><option>English</option><option>Other</option>
+        </select>
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="">All categories</option>
+          <option>Worship</option><option>Praise</option><option>Hymn</option><option>Christmas</option><option>Easter</option><option>Children</option><option>Other</option>
+        </select>
+        <select id="sortFilter" aria-label="Sort songs">
+          <option value="default">Default order</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="title-asc">Title A–Z</option>
+          <option value="title-desc">Title Z–A</option>
+        </select>
+        <button type="button" class="text-button" id="clearFiltersButton">Clear filters</button>
+        <button type="button" class="text-button" id="manageOptionsButton">Manage languages &amp; categories</button>
+      </section>
+
+      <section class="library-heading">
+        <div>
+          <h2 id="listHeading">Recently added</h2>
+          <p id="listHint">Newest songs appear first</p>
+        </div>
+        <button class="text-button" id="copyAllButton" title="Copy all song titles and links">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="1.6"/></svg>
+          Copy all
+        </button>
+      </section>
+
+      <section id="songList" class="song-list" aria-live="polite"></section>
+
+      <section id="emptyState" class="empty-state">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="16" r="3" stroke="currentColor" stroke-width="1.7"/></svg>
+        </div>
+        <h3 id="emptyTitle">Your library is ready</h3>
+        <p id="emptyDescription">Add a song link or paste several YouTube links to get started.</p>
+        <button class="button button-primary button-small" id="emptyAddButton">Add your first song</button>
+      </section>
+
+      <footer class="app-footer">
+        <span><span class="status-dot"></span> Stored locally on this browser</span>
+        <span id="storageLabel">Private library</span>
+      </footer>
+    </main>
+  </div>
+
+  <input id="importFileInput" class="sr-only" type="file" accept=".json,application/json">
+
+  <dialog id="songDialog" class="modal-dialog">
+    <form id="songForm" method="dialog">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow" id="songDialogEyebrow">YOUR LIBRARY</p>
+          <h2 id="songDialogTitle">Add a song</h2>
+        </div>
+        <button type="button" class="icon-button" id="closeSongDialog" aria-label="Close dialog">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="dialog-tabs" id="dialogTabs">
+        <button type="button" class="dialog-tab active" data-tab="single">Single song</button>
+        <button type="button" class="dialog-tab" data-tab="bulk">Multiple links</button>
+      </div>
+
+      <section id="singlePanel" class="dialog-panel">
+        <label class="field-label" for="songTitleInput">Song title</label>
+        <input id="songTitleInput" class="text-input" type="text" maxlength="180" placeholder="Enter the song title" autocomplete="off">
+        <div class="metadata-fields">
+          <div><label class="field-label field-label-spaced" for="songLanguageInput">Language</label>
+            <select id="songLanguageInput" class="text-input"><option value="">Select language</option><option>Gamit</option><option>Hindi</option><option>Marathi</option><option>Gujarati</option><option>English</option><option>Other</option></select></div>
+          <div><label class="field-label field-label-spaced" for="songCategoryInput">Category</label>
+            <select id="songCategoryInput" class="text-input"><option value="">Select category</option><option>Worship</option><option>Praise</option><option>Hymn</option><option>Christmas</option><option>Easter</option><option>Children</option><option>Other</option></select></div>
+        </div>
+        <label class="field-label field-label-spaced" for="songUrlInput">YouTube URL</label>
+        <div class="input-with-action">
+          <input id="songUrlInput" class="text-input" type="url" placeholder="https://youtu.be/..." autocomplete="off" required>
+          <button type="button" class="fetch-button" id="fetchTitleButton">Fetch title</button>
+        </div>
+        <p class="field-help" id="titleFetchStatus">The video title is fetched automatically when possible. You can edit it before saving.</p>
+        <div class="dialog-footer">
+          <button type="button" class="button button-quiet" id="doneSongButton">Done</button>
+          <button type="button" class="button button-primary" id="saveSongButton">Add song</button>
+        </div>
+      </section>
+
+      <section id="bulkPanel" class="dialog-panel" hidden>
+        <label class="field-label" for="bulkInput">Paste one song per line</label>
+        <textarea id="bulkInput" class="text-area" rows="8" placeholder="Song title | https://youtu.be/VIDEO_ID&#10;https://www.youtube.com/watch?v=VIDEO_ID"></textarea>
+        <div class="bulk-helper-row"><span>Use <code>Title | URL</code> or paste a URL by itself.</span><span id="bulkEntryCount">0 entries</span></div>
+        <div class="dialog-footer">
+          <button type="button" class="button button-quiet" id="cancelBulkButton">Cancel</button>
+          <button type="button" class="button button-primary" id="processBulkButton">Add songs</button>
+        </div>
+      </section>
+    </form>
+  </dialog>
+
+  <dialog id="optionsDialog" class="modal-dialog">
+    <div class="modal-header">
+      <div><p class="eyebrow">LIBRARY SETTINGS</p><h2>Languages &amp; categories</h2></div>
+      <button type="button" class="icon-button" id="closeOptionsDialog" aria-label="Close">×</button>
+    </div>
+    <p class="field-help">Add, rename or remove your own options. Existing songs are updated when an option is renamed. Removing an option clears it from songs using it.</p>
+    <div class="option-manager-grid">
+      <section class="option-manager-section">
+        <h3>Languages</h3>
+        <div class="option-add-row"><input id="newLanguageInput" class="text-input" maxlength="40" placeholder="New language"><button type="button" class="button button-primary button-small" id="addLanguageButton">Add</button></div>
+        <div id="languageOptionsList" class="option-list"></div>
+      </section>
+      <section class="option-manager-section">
+        <h3>Categories</h3>
+        <div class="option-add-row"><input id="newCategoryInput" class="text-input" maxlength="40" placeholder="New category"><button type="button" class="button button-primary button-small" id="addCategoryButton">Add</button></div>
+        <div id="categoryOptionsList" class="option-list"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="confirmDialog" class="modal-dialog confirm-dialog">
+    <div class="confirm-content">
+      <div class="confirm-icon danger-icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>Delete this song?</h2>
+      <p id="confirmMessage">This song will be removed from your library.</p>
+      <div class="dialog-footer confirm-actions">
+        <button type="button" class="button button-quiet" id="cancelDeleteButton">Keep song</button>
+        <button type="button" class="button button-danger" id="confirmDeleteButton">Delete song</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script src="app.js"></script>
+</body>
+</html>
