@@ -53,7 +53,7 @@
     ];
 
     for (const candidate of candidates) {
-      const match = String(candidate || "").match(/\\b(19\\d{2}|20\\d{2})\\b/);
+      const match = String(candidate || "").match(/\b(19\d{2}|20\d{2})\b/);
       if (match) return match[1];
     }
     return "";
